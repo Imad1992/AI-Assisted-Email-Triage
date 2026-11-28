@@ -1,0 +1,7 @@
+pdfplumber>=0.10
+pypdfium2>=4.0
+pillow>=10.0
+pyyaml>=6.0
+jinja2>=3.1
+pytest>=7.0
+# optional, for live model calls: anthropic>=0.40

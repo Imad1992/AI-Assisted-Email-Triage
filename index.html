@@ -1,0 +1,1258 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heron Joinery | Enquiry Triage POC</title>
+<style>
+:root{--navy:#0B2545;--green:#5B8C2A;--green2:#eaf2e1;--ink:#1d2433;--mut:#5f6b7a;--line:#e3e7ec;--bg:#f5f7f9;
+--hi:#2e7d32;--mid:#b26a00;--lo:#c62828}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
+header{background:var(--navy);color:#fff;padding:26px 40px 20px}
+header h1{margin:0;font-size:24px;letter-spacing:.2px}header p{margin:6px 0 0;color:#c8d3e0}
+.pipe{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.step{flex:1;min-width:0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:8px 12px;min-width:140px}
+.step b{display:block;font-size:13px}.step span{font-size:11px;color:#b9c6d6}
+.tag{display:inline-block;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:9px;margin-left:4px;vertical-align:1px}
+.t-ai{background:#7c4dff;color:#fff}.t-rule{background:#00897b;color:#fff}.t-cfg{background:#f9a825;color:#222}
+main{padding:24px 40px 60px;max-width:1400px;margin:auto}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi b{font-size:26px;color:var(--navy);display:block}.kpi span{color:var(--mut);font-size:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:22px}
+h2{margin:0 0 12px;font-size:18px;color:var(--navy)}h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--green);margin:18px 0 8px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;text-transform:uppercase;color:var(--mut);letter-spacing:.4px;background:#fafbfc}
+.chip{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;margin:1px 3px 1px 0;background:#eef1f5}
+.route1{background:var(--navy);color:#fff}.route2{background:#dbe4ef;color:var(--navy)}
+.src{font-size:11px;color:#3d5a80;background:#e8eef7;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.cp{font-size:11px;font-weight:bold;padding:1px 7px;border-radius:9px;color:#fff;white-space:nowrap}
+.c-hi{background:var(--hi)}.c-mid{background:var(--mid)}.c-lo{background:var(--lo)}.c-none{background:#9aa4b1}
+.fact{background:#e3f2e5;color:#1b5e20}.assume{background:#fff3e0;color:#8d4a00}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:26px}
+.summary{background:var(--green2);border-left:4px solid var(--green);padding:12px 14px;border-radius:6px;font-size:15px}
+.env{color:var(--mut);font-size:12.5px;margin-top:8px}
+.review{border-radius:10px;padding:12px 14px;margin-top:6px}
+.rv-hold{background:#fdecea;border:1px solid #f5c2c0}.rv-auto{background:#fff8e1;border:1px solid #ffe08a}.rv-ok{background:#e8f5e9;border:1px solid #b9dfbc}
+.review b{display:block;margin-bottom:4px}.review li{margin:2px 0}
+ul{margin:4px 0 0;padding-left:18px}
+.bar{height:8px;background:#e9edf2;border-radius:5px;overflow:hidden;width:120px;display:inline-block;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:100%;background:var(--green)}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap}.thumbs figure{margin:0;width:170px;font-size:11.5px;color:var(--mut)}
+.thumbs img{width:170px;height:200px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+td img.dt{width:54px;height:72px;object-fit:cover;border-radius:4px}
+.flag{color:var(--lo);font-size:12px}.ok{color:var(--hi)}
+.ocr{font-family:Consolas,monospace;font-size:11.5px;background:#1d2433;color:#e6e6e6;padding:10px;border-radius:6px;white-space:pre-wrap}
+details summary{cursor:pointer;color:#3d5a80;font-weight:bold;margin-top:12px}
+.staff{background:#f3f6fa;border-radius:8px;padding:10px 12px;margin-top:8px}
+.qtable td{vertical-align:middle}a{color:#3d5a80}
+.kv td:first-child{width:130px;color:var(--mut);font-size:12.5px}
+</style></head><body>
+<header>
+<h1>Heron Joinery &nbsp;|&nbsp; AI Assisted Enquiry Triage</h1>
+<p>Proof of concept. Every value shows where it came from and how confident the system is. People stay in control of anything uncertain.</p>
+<div class="pipe">
+<div class="step"><b>1 Ingest</b><span>PDF text, OCR, page typing</span><span class="tag t-rule">RULES</span></div>
+<div class="step"><b>2 Extract</b><span>Text, photos, handwriting</span><span class="tag t-ai">AI</span></div>
+<div class="step"><b>3 Understand</b><span>Intent, summary, facts vs assumptions</span><span class="tag t-ai">AI</span></div>
+<div class="step"><b>4 Standardise</b><span>Glossary, validation, cross checks</span><span class="tag t-rule">RULES</span><span class="tag t-cfg">CONFIG</span></div>
+<div class="step"><b>5 Triage</b><span>Weighted intent routing, review gate</span><span class="tag t-rule">RULES</span><span class="tag t-cfg">CONFIG</span></div>
+<div class="step"><b>6 Staff</b><span>Directory match by team, specialism, region</span><span class="tag t-cfg">CONFIG</span></div>
+</div></header>
+<main>
+<div class="card" style="background:#fff8e1;border-color:#ffe08a;padding:12px 18px;margin-bottom:18px;font-size:13px">
+<b>Public version.</b> Customer photographs and the handwritten schedule from the supplied enquiries are not published here. All extracted values, routing, confidence scores and review decisions are shown as produced by the pipeline.
+Code: <a href="https://github.com/Imad1992/AI-Assisted-Email-Triage-and-Requirements-Extraction">github.com/Imad1992/AI-Assisted-Email-Triage-and-Requirements-Extraction</a></div>
+<div class="kpis">
+<div class="kpi"><b>4</b><span>Enquiries processed</span></div>
+<div class="kpi"><b>62</b><span>Pages and files ingested</span></div>
+<div class="kpi"><b>28</b><span>Sent to vision model (photos, handwriting)</span></div>
+<div class="kpi"><b>3/4</b><span>Safe to route automatically</span></div>
+<div class="kpi"><b>17</b><span>Items flagged for a person to verify</span></div>
+</div>
+
+<div class="card"><h2>Triage queue</h2>
+<table class="qtable"><tr><th>Enquiry</th><th>Subject</th><th>Type</th><th>Primary route</th><th>Secondary</th><th>Confidence</th><th>Assigned to</th><th>Review</th></tr>
+<tr>
+<td><a href="#heron_1"><b>Heron 1</b></a></td>
+<td>Replacement sash window stops &amp; copy of guarantee for windows- 21 Alpha Road</td><td><span class="chip">defect or remedial</span></td>
+<td><span class="chip route1">Remedials / Customer Service</span></td>
+<td><span class="chip route2">Technical / Design</span></td>
+<td><span class="bar"><i style="width:86%"></i></span>0.86</td>
+<td>Service Lead A (placeholder)<br><span style="color:#888;font-size:12px">Customer Service Lead</span></td>
+<td><span class="cp c-mid">Route, verify</span></td>
+</tr><tr>
+<td><a href="#heron_2"><b>Heron 2</b></a></td>
+<td>WA260492 126671-168 ERC, 212 Mont Cour</td><td><span class="chip">defect or remedial</span></td>
+<td><span class="chip route1">Remedials / Customer Service</span></td>
+<td><span class="chip route2">Technical / Design</span></td>
+<td><span class="bar"><i style="width:74%"></i></span>0.746</td>
+<td>Emma<br><span style="color:#888;font-size:12px">Remedials Coordinator</span></td>
+<td><span class="cp c-lo">Hold</span></td>
+</tr><tr>
+<td><a href="#heron_3"><b>Heron 3</b></a></td>
+<td>Windows</td><td><span class="chip">defect or remedial</span></td>
+<td><span class="chip route1">Remedials / Customer Service</span></td>
+<td><span style="color:#999">none</span></td>
+<td><span class="bar"><i style="width:86%"></i></span>0.864</td>
+<td>Emma<br><span style="color:#888;font-size:12px">Remedials Coordinator</span></td>
+<td><span class="cp c-mid">Route, verify</span></td>
+</tr><tr>
+<td><a href="#heron_4"><b>Heron 4</b></a></td>
+<td>Photos</td><td><span class="chip">quotation request</span></td>
+<td><span class="chip route1">Estimating / Commercial</span></td>
+<td><span class="chip route2">Technical / Design</span></td>
+<td><span class="bar"><i style="width:75%"></i></span>0.759</td>
+<td>Estimator A (placeholder)<br><span style="color:#888;font-size:12px">Senior Estimator</span></td>
+<td><span class="cp c-mid">Route, verify</span></td>
+</tr></table></div>
+
+
+<div class="card" id="heron_1">
+<h2>Heron 1: Replacement sash window stops &amp; copy of guarantee for windows- 21 Alpha Road</h2>
+<div><span class="chip route1">Primary: Remedials / Customer Service</span><span class="chip route2">Secondary: Technical / Design</span>
+<span class="chip">defect or remedial</span><span class="chip">Received Fri 14/08/2026 15:39</span></div>
+<div class="grid2" style="margin-top:14px"><div>
+<div class="summary">Customer Nick confirms the replacement sash window stops already sent are now fine. He reports a separate issue: one sash will not stay open. He has looked at it briefly but does not want to adjust it himself and asks what Heron&#39;s remedial process is. The subject line also asks for a copy of the window guarantee.</div>
+<div class="env"><b>Sender analysis:</b> From/To headers show Heron&#39;s Technical Manager forwarding to Ulster. Body greeting &#39;Afternoon, Shane&#39; and sign-off &#39;Nick&#39; show the original external requester is Nick, writing to Shane.</div>
+<h3>Key fields</h3>
+<table class="kv">
+
+<tr><td>Customer</td><td><span class="flag">Not found</span>
+ <span class="cp c-lo">0.00</span> <span class="src">Email body</span></td></tr>
+<tr><td>Contact</td><td>Nick (surname not given)
+ <span class="cp c-hi">0.92</span> <span class="src">Email body</span></td></tr>
+<tr><td>Site</td><td>21 Alpha Road
+ <span class="cp c-hi">0.85</span> <span class="src">Subject</span></td></tr>
+<tr><td>References</td><td><span class="flag">None</span></td></tr>
+<tr><td>Deadline</td><td><span class="flag">Not stated</span> <span style="color:#777;font-size:12px">No deadline stated</span></td></tr>
+<tr><td>Required action</td><td>Explain remedial process; identify which window; arrange diagnosis or visit; send guarantee copy once requester is verified</td></tr>
+</table>
+<h3>Requirements</h3>
+<table><tr><th>Item</th><th>Value</th><th>Basis</th><th>Conf.</th><th>Source</th></tr>
+<tr><td><b>Previous replacement parts (sash stops)</b></td><td>Received and resolved, no action</td>
+<td><span class="chip fact">fact</span></td>
+<td><span class="cp c-hi">0.9</span></td><td><span class="src">Email body</span></td></tr><tr><td><b>Remedial process explanation</b></td><td>Customer wants the remedial process explained</td>
+<td><span class="chip fact">fact</span></td>
+<td><span class="cp c-hi">0.92</span></td><td><span class="src">Email body</span></td></tr><tr><td><b>Guarantee document</b></td><td>Copy of guarantee for the windows</td>
+<td><span class="chip fact">fact</span></td>
+<td><span class="cp c-mid">0.78</span></td><td><span class="src">Subject</span></td></tr></table>
+<h3>Defects reported or observed</h3>
+<table><tr><th>Observation</th><th>Basis</th><th>Conf.</th><th>Source</th></tr>
+<tr><td>One sash will not stay open (drops when raised)<br><span style="font-size:12px;color:#777">Not specified which window or which sash</span></td>
+<td><span class="chip fact">fact</span></td><td><span class="cp c-hi">0.9</span></td><td><span class="src">Email body</span></td></tr><tr><td>Likely counterbalance issue (cords, weights or spiral balance)<br><span style="font-size:12px;color:#8d4a00">Why assumed: Typical cause of a sash that will not stay open; not stated by customer</span></td>
+<td><span class="chip assume">assumption</span></td><td><span class="cp c-lo">0.55</span></td><td><span class="src">Inference</span></td></tr></table>
+</div><div>
+<h3>Routing decision</h3>
+<div><div style="margin:3px 0"><span class="bar" style="width:170px"><i style="width:77%"></i></span><span style="font-size:12.5px">Remedials / Customer Service 77%</span></div><div style="margin:3px 0"><span class="bar" style="width:170px"><i style="width:23%"></i></span><span style="font-size:12.5px">Technical / Design 23%</span></div></div>
+<p style="font-size:12.5px;color:#444">Remedials / Customer Service leads on defect_or_remedial (0.93 x 1.0); document_request (0.78 x 0.6). Technical / Design also involved via defect_or_remedial (0.93 x 0.45).</p>
+<p style="font-size:11.5px;color:#888">Routing confidence 0.86. confidence weighted intent votes; confidence = top intent confidence x (0.75 + 0.25 x winning margin).</p>
+
+<div class="staff"><b>Primary: Service Lead A (placeholder)</b>, Customer Service Lead (Glasgow)<br>
+<span style="font-size:12px;color:#666">Matched on: specialism &#39;sash windows&#39;. Site region: unknown</span></div>
+<div class="staff"><b>Secondary: Shane McLaughlin</b>, Technical Manager (Draperstown)<br>
+<span style="font-size:12px;color:#666">Matched on: specialism &#39;sash windows&#39;, office Draperstown. Site region: unknown</span></div>
+<h3>Human review</h3>
+<div class="review rv-auto">
+<b>Route automatically; hold action until listed items are verified</b><ul><li>Customer identity not confirmed</li><li>Document release (guarantee) requested by an unverified contact</li><li>Uncertain: cause of defect (0.55)</li></ul></div>
+<h3>Missing information</h3><ul><li>Full site address and postcode</li><li>Customer organisation or homeowner status (needed before releasing guarantee)</li><li>Which window and whether top or bottom sash</li><li>Original Heron order or job reference</li><li>Photos or video of the sash</li><li>Contact phone number for access</li></ul>
+<h3>Uncertainties</h3><ul><li><b>guarantee request</b>: Appears only in the subject line, which may be an older thread subject <span class="cp c-mid">0.78</span></li><li><b>cause of defect</b>: Counterbalance failure is an assumption, not reported <span class="cp c-lo">0.55</span></li></ul>
+<h3>Terminology standardised</h3>
+<div><span class="chip" title="Opening glazed frame of a sash window">"sashes" &rarr; <b>sash</b></span><span class="chip" title="Corrective work on a supplied or installed product">"remedials" &rarr; <b>remedial</b></span></div>
+</div></div>
+
+
+
+
+
+
+
+<details><summary>Show machine readable record (JSON)</summary><div class="ocr">{
+ &#34;enquiry_id&#34;: &#34;heron_1&#34;,
+ &#34;received&#34;: &#34;Fri 14/08/2026 15:39&#34;,
+ &#34;subject&#34;: &#34;Replacement sash window stops &amp; copy of guarantee for windows- 21 Alpha Road&#34;,
+ &#34;envelope&#34;: {
+  &#34;note&#34;: &#34;From/To headers show Heron&#39;s Technical Manager forwarding to Ulster. Body greeting &#39;Afternoon, Shane&#39; and sign-off &#39;Nick&#39; show the original external requester is Nick, writing to Shane.&#34;,
+  &#34;confidence&#34;: 0.9
+ },
+ &#34;customer&#34;: {
+  &#34;value&#34;: null,
+  &#34;confidence&#34;: 0.0,
+  &#34;source&#34;: &#34;email_body&#34;,
+  &#34;evidence&#34;: &#34;No organisation named&#34;
+ },
+ &#34;contact&#34;: {
+  &#34;value&#34;: &#34;Nick (surname not given)&#34;,
+  &#34;confidence&#34;: 0.92,
+  &#34;source&#34;: &#34;email_body&#34;,
+  &#34;evidence&#34;: &#34;Signed &#39;Nick.&#39;&#34;
+ },
+ &#34;project&#34;: {
+  &#34;site_address&#34;: {
+   &#34;value&#34;: &#34;21 Alpha Road&#34;,
+   &#34;confidence&#34;: 0.85,
+   &#34;source&#34;: &#34;email_subject&#34;,
+   &#34;evidence&#34;: &#34;Subject: &#39;...for windows- 21 Alpha Road&#39;. No town or postcode.&#34;
+  },
+  &#34;references&#34;: []
+ },
+ &#34;request_type&#34;: &#34;defect_or_remedial&#34;,
+ &#34;intents&#34;: [
+  {
+   &#34;intent&#34;: &#34;defect_or_remedial&#34;,
+   &#34;confidence&#34;: 0.93,
+   &#34;source&#34;: &#34;email_body&#34;,
+   &#34;evidence&#34;: &#34;&#39;one of the sashes that won&#39;t stay open&#39; and &#39;what the process is for any remedials&#39;&#34;
+  },
+  {
+   &#34;intent&#34;: &#34;document_request&#34;,
+   &#34;confidence&#34;: 0.78,
+   &#34;source&#34;: &#34;email_subject&#34;,
+   &#34;evidence&#34;: &#34;Subject asks for &#39;copy of guarantee for windows&#39;. Body does not repeat the request.&#34;
+  }
+ ],
+ &#34;summary&#34;: &#34;Customer Nick confirms the replacement sash window stops already sent are now fine. He reports a separate issue: one sash will not stay open. He has looked at it briefly but does not want to adjust it himself and asks what Heron&#39;s remedial process is. The subject line also asks for a copy of the window guarantee.&#34;,
+ &#34;requirements&#34;: [
+  {
+   &#34;item&#34;: &#34;Previous replacement parts (sash stops)&#34;,
+   &#34;value&#34;: &#34;Received and resolved, no action&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.9,
+   &#34;source&#34;: &#34;email_body&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Remedial process explanation&#34;,
+   &#34;value&#34;: &#34;Customer wants the remedial process explained&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.92,
+   &#34;source&#34;: &#34;email_body&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Guarantee document&#34;,
+   &#34;value&#34;: &#34;Copy of guarantee for the windows&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.78,
+   &#34;source&#34;: &#34;email_subject&#34;
+  }
+ ],
+ &#34;defects&#34;: [
+  {
+   &#34;description&#34;: &#34;One sash will not stay open (drops when raised)&#34;,
+   &#34;location&#34;: &#34;Not specified which window or which sash&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.9,
+   &#34;source&#34;: &#34;email_body&#34;
+  },
+  {
+   &#34;description&#34;: &#34;Likely counterbalance issue (cords, weights or spiral balance)&#34;,
+   &#34;status&#34;: &#34;assumption&#34;,
+   &#34;reason&#34;: &#34;Typical cause of a sash that will not stay open; not stated by customer&#34;,
+   &#34;confidence&#34;: 0.55,
+   &#34;source&#34;: &#34;inference&#34;
+  }
+ ],
+ &#34;required_action&#34;: &#34;Explain remedial process; identify which window; arrange diagnosis or visit; send guarantee copy once requester is verified&#34;,
+ &#34;deadline&#34;: {
+  &#34;value&#34;: null,
+  &#34;confidence&#34;: 0.0,
+  &#34;evidence&#34;: &#34;No deadline stated&#34;
+ },
+ &#34;door_schedule&#34;: [],
+ &#34;validation_checks&#34;: [],
+ &#34;terminology_normalised&#34;: [
+  {
+   &#34;raw&#34;: &#34;sashes&#34;,
+   &#34;canonical&#34;: &#34;sash&#34;,
+   &#34;meaning&#34;: &#34;Opening glazed frame of a sash window&#34;
+  },
+  {
+   &#34;raw&#34;: &#34;remedials&#34;,
+   &#34;canonical&#34;: &#34;remedial&#34;,
+   &#34;meaning&#34;: &#34;Corrective work on a supplied or installed product&#34;
+  }
+ ],
+ &#34;missing_information&#34;: [
+  &#34;Full site address and postcode&#34;,
+  &#34;Customer organisation or homeowner status (needed before releasing guarantee)&#34;,
+  &#34;Which window and whether top or bottom sash&#34;,
+  &#34;Original Heron order or job reference&#34;,
+  &#34;Photos or video of the sash&#34;,
+  &#34;Contact phone number for access&#34;
+ ],
+ &#34;uncertainties&#34;: [
+  {
+   &#34;field&#34;: &#34;guarantee request&#34;,
+   &#34;note&#34;: &#34;Appears only in the subject line, which may be an older thread subject&#34;,
+   &#34;confidence&#34;: 0.78
+  },
+  {
+   &#34;field&#34;: &#34;cause of defect&#34;,
+   &#34;note&#34;: &#34;Counterbalance failure is an assumption, not reported&#34;,
+   &#34;confidence&#34;: 0.55
+  }
+ ],
+ &#34;routing&#34;: {
+  &#34;primary&#34;: &#34;Remedials / Customer Service&#34;,
+  &#34;primary_key&#34;: &#34;remedials&#34;,
+  &#34;secondary&#34;: &#34;Technical / Design&#34;,
+  &#34;secondary_key&#34;: &#34;technical&#34;,
+  &#34;confidence&#34;: 0.86,
+  &#34;confidence_raw&#34;: 0.8604,
+  &#34;vote_share&#34;: {
+   &#34;Remedials / Customer Service&#34;: 0.77,
+   &#34;Technical / Design&#34;: 0.23
+  },
+  &#34;reason&#34;: &#34;Remedials / Customer Service leads on defect_or_remedial (0.93 x 1.0); document_request (0.78 x 0.6). Technical / Design also involved via defect_or_remedial (0.93 x 0.45)&#34;,
+  &#34;method&#34;: &#34;confidence weighted intent votes; confidence = top intent confidence x (0.75 + 0.25 x winning margin)&#34;,
+  &#34;primary_staff&#34;: {
+   &#34;name&#34;: &#34;Service Lead A (placeholder)&#34;,
+   &#34;role&#34;: &#34;Customer Service Lead&#34;,
+   &#34;office&#34;: &#34;Glasgow&#34;,
+   &#34;match_reasons&#34;: [
+    &#34;specialism &#39;sash windows&#39;&#34;
+   ],
+   &#34;site_region&#34;: &#34;unknown&#34;
+  },
+  &#34;secondary_staff&#34;: {
+   &#34;name&#34;: &#34;Shane McLaughlin&#34;,
+   &#34;role&#34;: &#34;Technical Manager&#34;,
+   &#34;office&#34;: &#34;Draperstown&#34;,
+   &#34;match_reasons&#34;: [
+    &#34;specialism &#39;sash windows&#39;&#34;,
+    &#34;office Draperstown&#34;
+   ],
+   &#34;site_region&#34;: &#34;unknown&#34;
+  }
+ },
+ &#34;human_review&#34;: {
+  &#34;required&#34;: true,
+  &#34;auto_route_ok&#34;: true,
+  &#34;mode&#34;: &#34;Route automatically; hold action until listed items are verified&#34;,
+  &#34;reasons&#34;: [
+   &#34;Customer identity not confirmed&#34;,
+   &#34;Document release (guarantee) requested by an unverified contact&#34;,
+   &#34;Uncertain: cause of defect (0.55)&#34;
+  ]
+ },
+ &#34;provenance&#34;: {
+  &#34;extraction_provider&#34;: &#34;cached (recorded Claude vision responses)&#34;,
+  &#34;ingest&#34;: {
+   &#34;pages_or_files&#34;: 1,
+   &#34;by_kind&#34;: {
+    &#34;email_text&#34;: 1
+   },
+   &#34;sent_to_vision&#34;: 0,
+   &#34;ocr_pages&#34;: [
+    {
+     &#34;file&#34;: &#34;email.pdf&#34;,
+     &#34;page&#34;: 1,
+     &#34;kind&#34;: &#34;email_text&#34;,
+     &#34;ocr_confidence&#34;: 86.7,
+     &#34;text_preview&#34;: &#34;fod Outlook Replacement sash window stops &amp; copy of guarantee for windows- 21 Alpha Road From Shane McLaughlin &lt;Shane.McLaughlin@HeronJoinery.com&gt; Date Fri 14/0&#34;
+    }
+   ]
+  },
+  &#34;processing_seconds&#34;: 2.2
+ }
+}</div></details>
+<p style="font-size:11px;color:#999;margin-top:10px">Ingested 1 pages or files: 1 email text. 0 sent to vision. Extraction: cached (recorded Claude vision responses).</p>
+</div>
+<div class="card" id="heron_2">
+<h2>Heron 2: WA260492 126671-168 ERC, 212 Mont Cour</h2>
+<div><span class="chip route1">Primary: Remedials / Customer Service</span><span class="chip route2">Secondary: Technical / Design</span>
+<span class="chip">defect or remedial</span><span class="chip">Received Fri 14/08/2026 15:40</span></div>
+<div class="grid2" style="margin-top:14px"><div>
+<div class="summary">On window W1 in the lounge at 212 Mont Cour (reference WA260492), the top sash will not stay up. The installer notes the weights were not removed during installation. They ask whether Heron can advise an on-site fix, or whether Heron needs tenant details to send a service engineer.</div>
+<div class="env"><b>Sender analysis:</b> Headers show a forwarding envelope. Body &#39;Good Morning Shane&#39; indicates an external contractor or landlord writing to Heron&#39;s Technical Manager. Sender name not present in the body.</div>
+<h3>Key fields</h3>
+<table class="kv">
+
+<tr><td>Customer</td><td><span class="flag">Not found</span>
+ <span class="cp c-lo">0.30</span> <span class="src">Subject</span></td></tr>
+<tr><td>Contact</td><td><span class="flag">Not found</span>
+ <span class="cp c-lo">0.00</span> <span class="src">Email body</span></td></tr>
+<tr><td>Site</td><td>212 Mont Cour (truncated)
+ <span class="cp c-lo">0.60</span> <span class="src">Subject</span></td></tr>
+<tr><td>References</td><td><span class="chip">WA260492</span><span style="font-size:12px;color:#777">probable Heron works or job reference</span> <span class="cp c-mid">0.75</span><br><span class="chip">126671-168</span><span style="font-size:12px;color:#777">probable client order or plot reference</span> <span class="cp c-lo">0.6</span><br><span class="chip">ERC</span><span style="font-size:12px;color:#777">unknown abbreviation</span> <span class="cp c-lo">0.4</span><br><span class="chip">W1</span><span style="font-size:12px;color:#777">window reference, located in lounge</span> <span class="cp c-hi">0.9</span><br></td></tr>
+<tr><td>Deadline</td><td><span class="flag">Not stated</span> <span style="color:#777;font-size:12px">No deadline. Occupied tenanted property, so treat as time sensitive</span></td></tr>
+<tr><td>Required action</td><td>Technical to give remote fix advice for the counterbalance; if not resolvable, Remedials to request tenant details and book a service engineer</td></tr>
+</table>
+<h3>Requirements</h3>
+<table><tr><th>Item</th><th>Value</th><th>Basis</th><th>Conf.</th><th>Source</th></tr>
+<tr><td><b>Window</b></td><td>W1, lounge</td>
+<td><span class="chip fact">fact</span></td>
+<td><span class="cp c-hi">0.9</span></td><td><span class="src">Email body</span></td></tr><tr><td><b>Installation note</b></td><td>Sash weights were not removed to install the window</td>
+<td><span class="chip fact">fact</span></td>
+<td><span class="cp c-hi">0.85</span></td><td><span class="src">Email body</span></td></tr><tr><td><b>Product type</b></td><td>Vertical sliding sash window, weight balanced<br><span style="font-size:12px;color:#8d4a00">Why assumed: Reference to &#39;top sash&#39; and &#39;weights&#39;</span></td>
+<td><span class="chip assume">assumption</span></td>
+<td><span class="cp c-mid">0.8</span></td><td><span class="src">Email body</span></td></tr><tr><td><b>Response wanted</b></td><td>Remote fix advice first, otherwise a service visit</td>
+<td><span class="chip fact">fact</span></td>
+<td><span class="cp c-hi">0.85</span></td><td><span class="src">Email body</span></td></tr></table>
+<h3>Defects reported or observed</h3>
+<table><tr><th>Observation</th><th>Basis</th><th>Conf.</th><th>Source</th></tr>
+<tr><td>Top sash does not stay in raised position<br><span style="font-size:12px;color:#777">W1, lounge</span></td>
+<td><span class="chip fact">fact</span></td><td><span class="cp c-hi">0.94</span></td><td><span class="src">Email body</span></td></tr></table>
+</div><div>
+<h3>Routing decision</h3>
+<div><div style="margin:3px 0"><span class="bar" style="width:170px"><i style="width:51%"></i></span><span style="font-size:12.5px">Remedials / Customer Service 51%</span></div><div style="margin:3px 0"><span class="bar" style="width:170px"><i style="width:42%"></i></span><span style="font-size:12.5px">Technical / Design 42%</span></div><div style="margin:3px 0"><span class="bar" style="width:170px"><i style="width:6%"></i></span><span style="font-size:12.5px">Production / Operations 6%</span></div></div>
+<p style="font-size:12.5px;color:#444">Remedials / Customer Service leads on defect_or_remedial (0.94 x 1.0); site_attendance (0.60 x 0.9). Technical / Design also involved via defect_or_remedial (0.94 x 0.45); technical_query (0.80 x 1.0).</p>
+<p style="font-size:11.5px;color:#888">Routing confidence 0.746. confidence weighted intent votes; confidence = top intent confidence x (0.75 + 0.25 x winning margin).</p>
+
+<div class="staff"><b>Primary: Emma</b>, Remedials Coordinator (Draperstown)<br>
+<span style="font-size:12px;color:#666">Matched on: specialism &#39;site visits&#39;, office Draperstown. Site region: unknown</span></div>
+<div class="staff"><b>Secondary: Shane McLaughlin</b>, Technical Manager (Draperstown)<br>
+<span style="font-size:12px;color:#666">Matched on: specialism &#39;sash windows&#39;, office Draperstown. Site region: unknown</span></div>
+<h3>Human review</h3>
+<div class="review rv-hold">
+<b>Hold in triage queue for a person to confirm routing</b><ul><li>Routing confidence 0.746 below 0.75: departments closely balanced</li><li>Customer identity not confirmed</li><li>Site address missing or incomplete</li><li>Uncertain: &#39;We have not removed the weights to install the window&#39; (0.55)</li><li>Uncertain: ERC and 126671-168 (0.4)</li></ul></div>
+<h3>Missing information</h3><ul><li>Sender name and company</li><li>Full site address and postcode (subject appears truncated)</li><li>Tenant name and contact details for access</li><li>Photos or video of the sash and balance</li><li>Installation date (to confirm warranty status)</li></ul>
+<h3>Uncertainties</h3><ul><li><b>&#39;We have not removed the weights to install the window&#39;</b>: Could mean weights were left in the box during install, or that the installer chose not to disturb them. Meaning affects the likely fix. <span class="cp c-lo">0.55</span></li><li><b>ERC and 126671-168</b>: Meaning of these references unknown; should be matched against Heron job records <span class="cp c-lo">0.4</span></li><li><b>Site address</b>: &#39;Mont Cour&#39; is likely truncated; not expanded to avoid inventing a street name <span class="cp c-lo">0.6</span></li></ul>
+<h3>Terminology standardised</h3>
+<div><span class="chip" title="Opening glazed frame of a sash window">"top sash" &rarr; <b>sash</b></span><span class="chip" title="Mechanism that holds a vertical sliding sash in position">"weights" &rarr; <b>sash_counterbalance</b></span><span class="chip" title="Corrective work on a supplied or installed product">"fix" &rarr; <b>remedial</b></span></div>
+</div></div>
+
+
+
+
+
+
+
+<details><summary>Show machine readable record (JSON)</summary><div class="ocr">{
+ &#34;enquiry_id&#34;: &#34;heron_2&#34;,
+ &#34;received&#34;: &#34;Fri 14/08/2026 15:40&#34;,
+ &#34;subject&#34;: &#34;WA260492 126671-168 ERC, 212 Mont Cour&#34;,
+ &#34;envelope&#34;: {
+  &#34;note&#34;: &#34;Headers show a forwarding envelope. Body &#39;Good Morning Shane&#39; indicates an external contractor or landlord writing to Heron&#39;s Technical Manager. Sender name not present in the body.&#34;,
+  &#34;confidence&#34;: 0.85
+ },
+ &#34;customer&#34;: {
+  &#34;value&#34;: null,
+  &#34;confidence&#34;: 0.3,
+  &#34;source&#34;: &#34;email_subject&#34;,
+  &#34;evidence&#34;: &#34;&#39;ERC&#39; in the subject may be a client or contractor abbreviation; not confirmed&#34;
+ },
+ &#34;contact&#34;: {
+  &#34;value&#34;: null,
+  &#34;confidence&#34;: 0.0,
+  &#34;source&#34;: &#34;email_body&#34;,
+  &#34;evidence&#34;: &#34;No sign-off name&#34;
+ },
+ &#34;project&#34;: {
+  &#34;site_address&#34;: {
+   &#34;value&#34;: &#34;212 Mont Cour (truncated)&#34;,
+   &#34;confidence&#34;: 0.6,
+   &#34;source&#34;: &#34;email_subject&#34;,
+   &#34;evidence&#34;: &#34;Subject ends &#39;212 Mont Cour&#39;. Likely truncated street name, so not expanded.&#34;
+  },
+  &#34;references&#34;: [
+   {
+    &#34;value&#34;: &#34;WA260492&#34;,
+    &#34;type&#34;: &#34;probable Heron works or job reference&#34;,
+    &#34;confidence&#34;: 0.75,
+    &#34;source&#34;: &#34;email_subject&#34;
+   },
+   {
+    &#34;value&#34;: &#34;126671-168&#34;,
+    &#34;type&#34;: &#34;probable client order or plot reference&#34;,
+    &#34;confidence&#34;: 0.6,
+    &#34;source&#34;: &#34;email_subject&#34;
+   },
+   {
+    &#34;value&#34;: &#34;ERC&#34;,
+    &#34;type&#34;: &#34;unknown abbreviation&#34;,
+    &#34;confidence&#34;: 0.4,
+    &#34;source&#34;: &#34;email_subject&#34;
+   },
+   {
+    &#34;value&#34;: &#34;W1&#34;,
+    &#34;type&#34;: &#34;window reference, located in lounge&#34;,
+    &#34;confidence&#34;: 0.9,
+    &#34;source&#34;: &#34;email_body&#34;
+   }
+  ]
+ },
+ &#34;request_type&#34;: &#34;defect_or_remedial&#34;,
+ &#34;intents&#34;: [
+  {
+   &#34;intent&#34;: &#34;defect_or_remedial&#34;,
+   &#34;confidence&#34;: 0.94,
+   &#34;source&#34;: &#34;email_body&#34;,
+   &#34;evidence&#34;: &#34;&#39;The top sash is not staying up&#39;&#34;
+  },
+  {
+   &#34;intent&#34;: &#34;technical_query&#34;,
+   &#34;confidence&#34;: 0.8,
+   &#34;source&#34;: &#34;email_body&#34;,
+   &#34;evidence&#34;: &#34;&#39;Is there anything you can recommend for us to be able to fix this on site&#39;&#34;
+  },
+  {
+   &#34;intent&#34;: &#34;site_attendance&#34;,
+   &#34;confidence&#34;: 0.6,
+   &#34;source&#34;: &#34;email_body&#34;,
+   &#34;evidence&#34;: &#34;&#39;or will you need the tenant details to arrange a service engineer to visit&#39;&#34;
+  }
+ ],
+ &#34;summary&#34;: &#34;On window W1 in the lounge at 212 Mont Cour (reference WA260492), the top sash will not stay up. The installer notes the weights were not removed during installation. They ask whether Heron can advise an on-site fix, or whether Heron needs tenant details to send a service engineer.&#34;,
+ &#34;requirements&#34;: [
+  {
+   &#34;item&#34;: &#34;Window&#34;,
+   &#34;value&#34;: &#34;W1, lounge&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.9,
+   &#34;source&#34;: &#34;email_body&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Installation note&#34;,
+   &#34;value&#34;: &#34;Sash weights were not removed to install the window&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.85,
+   &#34;source&#34;: &#34;email_body&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Product type&#34;,
+   &#34;value&#34;: &#34;Vertical sliding sash window, weight balanced&#34;,
+   &#34;status&#34;: &#34;assumption&#34;,
+   &#34;reason&#34;: &#34;Reference to &#39;top sash&#39; and &#39;weights&#39;&#34;,
+   &#34;confidence&#34;: 0.8,
+   &#34;source&#34;: &#34;email_body&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Response wanted&#34;,
+   &#34;value&#34;: &#34;Remote fix advice first, otherwise a service visit&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.85,
+   &#34;source&#34;: &#34;email_body&#34;
+  }
+ ],
+ &#34;defects&#34;: [
+  {
+   &#34;description&#34;: &#34;Top sash does not stay in raised position&#34;,
+   &#34;location&#34;: &#34;W1, lounge&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.94,
+   &#34;source&#34;: &#34;email_body&#34;
+  }
+ ],
+ &#34;required_action&#34;: &#34;Technical to give remote fix advice for the counterbalance; if not resolvable, Remedials to request tenant details and book a service engineer&#34;,
+ &#34;deadline&#34;: {
+  &#34;value&#34;: null,
+  &#34;confidence&#34;: 0.0,
+  &#34;evidence&#34;: &#34;No deadline. Occupied tenanted property, so treat as time sensitive&#34;
+ },
+ &#34;door_schedule&#34;: [],
+ &#34;validation_checks&#34;: [],
+ &#34;terminology_normalised&#34;: [
+  {
+   &#34;raw&#34;: &#34;top sash&#34;,
+   &#34;canonical&#34;: &#34;sash&#34;,
+   &#34;meaning&#34;: &#34;Opening glazed frame of a sash window&#34;
+  },
+  {
+   &#34;raw&#34;: &#34;weights&#34;,
+   &#34;canonical&#34;: &#34;sash_counterbalance&#34;,
+   &#34;meaning&#34;: &#34;Mechanism that holds a vertical sliding sash in position&#34;
+  },
+  {
+   &#34;raw&#34;: &#34;fix&#34;,
+   &#34;canonical&#34;: &#34;remedial&#34;,
+   &#34;meaning&#34;: &#34;Corrective work on a supplied or installed product&#34;
+  }
+ ],
+ &#34;missing_information&#34;: [
+  &#34;Sender name and company&#34;,
+  &#34;Full site address and postcode (subject appears truncated)&#34;,
+  &#34;Tenant name and contact details for access&#34;,
+  &#34;Photos or video of the sash and balance&#34;,
+  &#34;Installation date (to confirm warranty status)&#34;
+ ],
+ &#34;uncertainties&#34;: [
+  {
+   &#34;field&#34;: &#34;&#39;We have not removed the weights to install the window&#39;&#34;,
+   &#34;note&#34;: &#34;Could mean weights were left in the box during install, or that the installer chose not to disturb them. Meaning affects the likely fix.&#34;,
+   &#34;confidence&#34;: 0.55
+  },
+  {
+   &#34;field&#34;: &#34;ERC and 126671-168&#34;,
+   &#34;note&#34;: &#34;Meaning of these references unknown; should be matched against Heron job records&#34;,
+   &#34;confidence&#34;: 0.4
+  },
+  {
+   &#34;field&#34;: &#34;Site address&#34;,
+   &#34;note&#34;: &#34;&#39;Mont Cour&#39; is likely truncated; not expanded to avoid inventing a street name&#34;,
+   &#34;confidence&#34;: 0.6
+  }
+ ],
+ &#34;routing&#34;: {
+  &#34;primary&#34;: &#34;Remedials / Customer Service&#34;,
+  &#34;primary_key&#34;: &#34;remedials&#34;,
+  &#34;secondary&#34;: &#34;Technical / Design&#34;,
+  &#34;secondary_key&#34;: &#34;technical&#34;,
+  &#34;confidence&#34;: 0.746,
+  &#34;confidence_raw&#34;: 0.7458,
+  &#34;vote_share&#34;: {
+   &#34;Remedials / Customer Service&#34;: 0.51,
+   &#34;Technical / Design&#34;: 0.42,
+   &#34;Production / Operations&#34;: 0.06
+  },
+  &#34;reason&#34;: &#34;Remedials / Customer Service leads on defect_or_remedial (0.94 x 1.0); site_attendance (0.60 x 0.9). Technical / Design also involved via defect_or_remedial (0.94 x 0.45); technical_query (0.80 x 1.0)&#34;,
+  &#34;method&#34;: &#34;confidence weighted intent votes; confidence = top intent confidence x (0.75 + 0.25 x winning margin)&#34;,
+  &#34;primary_staff&#34;: {
+   &#34;name&#34;: &#34;Emma&#34;,
+   &#34;role&#34;: &#34;Remedials Coordinator&#34;,
+   &#34;office&#34;: &#34;Draperstown&#34;,
+   &#34;match_reasons&#34;: [
+    &#34;specialism &#39;site visits&#39;&#34;,
+    &#34;office Draperstown&#34;
+   ],
+   &#34;site_region&#34;: &#34;unknown&#34;
+  },
+  &#34;secondary_staff&#34;: {
+   &#34;name&#34;: &#34;Shane McLaughlin&#34;,
+   &#34;role&#34;: &#34;Technical Manager&#34;,
+   &#34;office&#34;: &#34;Draperstown&#34;,
+   &#34;match_reasons&#34;: [
+    &#34;specialism &#39;sash windows&#39;&#34;,
+    &#34;office Draperstown&#34;
+   ],
+   &#34;site_region&#34;: &#34;unknown&#34;
+  }
+ },
+ &#34;human_review&#34;: {
+  &#34;required&#34;: true,</div></details>
+<p style="font-size:11px;color:#999;margin-top:10px">Ingested 1 pages or files: 1 email text. 0 sent to vision. Extraction: cached (recorded Claude vision responses).</p>
+</div>
+<div class="card" id="heron_3">
+<h2>Heron 3: Windows</h2>
+<div><span class="chip route1">Primary: Remedials / Customer Service</span>
+<span class="chip">defect or remedial</span><span class="chip">Received Fri 14/08/2026 15:40</span></div>
+<div class="grid2" style="margin-top:14px"><div>
+<div class="summary">Internal request from the Technical Manager to the remedials coordinator. The customer has sent further photos of finish damage on painted doors or frames. Shane asks for remedial team availability to attend site. The job and site are not identified in this email.</div>
+<div class="env"><b>Sender analysis:</b> Internal request: Shane (Technical Manager) writes to Emma asking for remedial team availability and attaches customer photos. Original customer is not named.</div>
+<h3>Key fields</h3>
+<table class="kv">
+
+<tr><td>Customer</td><td><span class="flag">Not found</span>
+ <span class="cp c-lo">0.00</span> <span class="src">Email body</span></td></tr>
+<tr><td>Contact</td><td>Shane McLaughlin (internal, Technical Manager)
+ <span class="cp c-hi">0.90</span> <span class="src">Email body</span></td></tr>
+<tr><td>Site</td><td><span class="flag">Not found</span>
+ <span class="cp c-lo">0.00</span> <span class="src">Email body</span></td></tr>
+<tr><td>References</td><td><span class="flag">None</span></td></tr>
+<tr><td>Deadline</td><td><span class="flag">Not stated</span> <span style="color:#777;font-size:12px">None stated</span></td></tr>
+<tr><td>Required action</td><td>Remedials coordinator to confirm team availability and book attendance once the job and units are identified; take paint reference and touch up materials</td></tr>
+</table>
+<h3>Requirements</h3>
+<table><tr><th>Item</th><th>Value</th><th>Basis</th><th>Conf.</th><th>Source</th></tr>
+<tr><td><b>Remedial team availability</b></td><td>Dates requested</td>
+<td><span class="chip fact">fact</span></td>
+<td><span class="cp c-hi">0.9</span></td><td><span class="src">Email body</span></td></tr><tr><td><b>Finish</b></td><td>Factory painted, sage or grey green colour<br><span style="font-size:12px;color:#8d4a00">Why assumed: Visible in all three photos; exact RAL or paint reference unknown</span></td>
+<td><span class="chip assume">assumption</span></td>
+<td><span class="cp c-mid">0.7</span></td><td><span class="src">Photo all</span></td></tr></table>
+<h3>Defects reported or observed</h3>
+<table><tr><th>Observation</th><th>Basis</th><th>Conf.</th><th>Source</th></tr>
+<tr><td>Chipped and damaged paint at bottom corner of frame or leaf, exposing timber, close to threshold</td>
+<td><span class="chip fact">fact</span></td><td><span class="cp c-mid">0.8</span></td><td><span class="src">Photo WhatsApp ...3edb04f1.jpg</span></td></tr><tr><td>Diagonal scratches through paint on a painted rail next to a screw fixed plate</td>
+<td><span class="chip fact">fact</span></td><td><span class="cp c-mid">0.82</span></td><td><span class="src">Photo WhatsApp ...7c5028ed.jpg</span></td></tr><tr><td>Unfilled screw or drill holes and an exposed screw head in painted frame, with orange marks (possible swarf or rust staining)</td>
+<td><span class="chip fact">fact</span></td><td><span class="cp c-mid">0.78</span></td><td><span class="src">Photo WhatsApp ...cb324449.jpg</span></td></tr><tr><td>Site appears to be an active building site (sand, timber packers, unfinished reveals)<br><span style="font-size:12px;color:#8d4a00">Why assumed: Background of photo 1; damage may have occurred after delivery</span></td>
+<td><span class="chip assume">assumption</span></td><td><span class="cp c-lo">0.65</span></td><td><span class="src">Photo WhatsApp ...3edb04f1.jpg</span></td></tr></table>
+</div><div>
+<h3>Routing decision</h3>
+<div><div style="margin:3px 0"><span class="bar" style="width:170px"><i style="width:72%"></i></span><span style="font-size:12.5px">Remedials / Customer Service 72%</span></div><div style="margin:3px 0"><span class="bar" style="width:170px"><i style="width:17%"></i></span><span style="font-size:12.5px">Technical / Design 17%</span></div><div style="margin:3px 0"><span class="bar" style="width:170px"><i style="width:11%"></i></span><span style="font-size:12.5px">Production / Operations 11%</span></div></div>
+<p style="font-size:12.5px;color:#444">Remedials / Customer Service leads on defect_or_remedial (0.92 x 1.0); site_attendance (0.88 x 0.9).</p>
+<p style="font-size:11.5px;color:#888">Routing confidence 0.864. confidence weighted intent votes; confidence = top intent confidence x (0.75 + 0.25 x winning margin).</p>
+
+<div class="staff"><b>Primary: Emma</b>, Remedials Coordinator (Draperstown)<br>
+<span style="font-size:12px;color:#666">Matched on: specialism &#39;site visits&#39;, specialism &#39;paint and finish repairs&#39;, office Draperstown. Site region: unknown</span></div>
+<h3>Human review</h3>
+<div class="review rv-auto">
+<b>Route automatically; hold action until listed items are verified</b><ul><li>Customer identity not confirmed</li><li>Site address missing or incomplete</li><li>Uncertain: liability (0.5)</li></ul></div>
+<h3>Missing information</h3><ul><li>Customer and site address</li><li>Heron job or order reference</li><li>Which units are affected and how many</li><li>Whether damage occurred in transit, on site or in manufacture (affects who pays)</li><li>Paint system and colour reference</li><li>Required attendance window</li></ul>
+<h3>Uncertainties</h3><ul><li><b>photo date</b>: Photo filenames are dated 2025-07-07, more than a year before the email (2026-08-14). Images may relate to an older job or have been resent. <span class="cp c-mid">0.7</span></li><li><b>product type</b>: Photos are close ups; could be doors, frames or window casements <span class="cp c-lo">0.6</span></li><li><b>liability</b>: Building site conditions suggest possible third party damage; must not be assumed <span class="cp c-lo">0.5</span></li></ul>
+<h3>Terminology standardised</h3>
+<div><span class="chip" title="Corrective work on a supplied or installed product">"remedial&#39;s" &rarr; <b>remedial</b></span></div>
+</div></div>
+
+
+
+
+
+
+
+<details><summary>Show machine readable record (JSON)</summary><div class="ocr">{
+ &#34;enquiry_id&#34;: &#34;heron_3&#34;,
+ &#34;received&#34;: &#34;Fri 14/08/2026 15:40&#34;,
+ &#34;subject&#34;: &#34;Windows&#34;,
+ &#34;envelope&#34;: {
+  &#34;note&#34;: &#34;Internal request: Shane (Technical Manager) writes to Emma asking for remedial team availability and attaches customer photos. Original customer is not named.&#34;,
+  &#34;confidence&#34;: 0.88
+ },
+ &#34;customer&#34;: {
+  &#34;value&#34;: null,
+  &#34;confidence&#34;: 0.0,
+  &#34;source&#34;: &#34;email_body&#34;,
+  &#34;evidence&#34;: &#34;&#39;images from the customer&#39; but customer not named&#34;
+ },
+ &#34;contact&#34;: {
+  &#34;value&#34;: &#34;Shane McLaughlin (internal, Technical Manager)&#34;,
+  &#34;confidence&#34;: 0.9,
+  &#34;source&#34;: &#34;email_body&#34;
+ },
+ &#34;project&#34;: {
+  &#34;site_address&#34;: {
+   &#34;value&#34;: null,
+   &#34;confidence&#34;: 0.0,
+   &#34;source&#34;: &#34;email_body&#34;,
+   &#34;evidence&#34;: &#34;No site given. &#39;Some more images&#39; implies an earlier thread holds the job details&#34;
+  },
+  &#34;references&#34;: []
+ },
+ &#34;request_type&#34;: &#34;defect_or_remedial&#34;,
+ &#34;intents&#34;: [
+  {
+   &#34;intent&#34;: &#34;defect_or_remedial&#34;,
+   &#34;confidence&#34;: 0.92,
+   &#34;source&#34;: &#34;email_body&#34;,
+   &#34;evidence&#34;: &#34;&#39;images from the customer of remedial&#39;s required&#39;&#34;
+  },
+  {
+   &#34;intent&#34;: &#34;site_attendance&#34;,
+   &#34;confidence&#34;: 0.88,
+   &#34;source&#34;: &#34;email_body&#34;,
+   &#34;evidence&#34;: &#34;&#39;let me know availability for your remedial team&#39;&#34;
+  }
+ ],
+ &#34;summary&#34;: &#34;Internal request from the Technical Manager to the remedials coordinator. The customer has sent further photos of finish damage on painted doors or frames. Shane asks for remedial team availability to attend site. The job and site are not identified in this email.&#34;,
+ &#34;requirements&#34;: [
+  {
+   &#34;item&#34;: &#34;Remedial team availability&#34;,
+   &#34;value&#34;: &#34;Dates requested&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.9,
+   &#34;source&#34;: &#34;email_body&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Finish&#34;,
+   &#34;value&#34;: &#34;Factory painted, sage or grey green colour&#34;,
+   &#34;status&#34;: &#34;assumption&#34;,
+   &#34;reason&#34;: &#34;Visible in all three photos; exact RAL or paint reference unknown&#34;,
+   &#34;confidence&#34;: 0.7,
+   &#34;source&#34;: &#34;photo:all&#34;
+  }
+ ],
+ &#34;defects&#34;: [
+  {
+   &#34;description&#34;: &#34;Chipped and damaged paint at bottom corner of frame or leaf, exposing timber, close to threshold&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.8,
+   &#34;source&#34;: &#34;photo:WhatsApp Image 2025-07-07 at 14.06.51_3edb04f1.jpg&#34;
+  },
+  {
+   &#34;description&#34;: &#34;Diagonal scratches through paint on a painted rail next to a screw fixed plate&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.82,
+   &#34;source&#34;: &#34;photo:WhatsApp Image 2025-07-07 at 14.06.51_7c5028ed.jpg&#34;
+  },
+  {
+   &#34;description&#34;: &#34;Unfilled screw or drill holes and an exposed screw head in painted frame, with orange marks (possible swarf or rust staining)&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.78,
+   &#34;source&#34;: &#34;photo:WhatsApp Image 2025-07-07 at 14.06.51_cb324449.jpg&#34;
+  },
+  {
+   &#34;description&#34;: &#34;Site appears to be an active building site (sand, timber packers, unfinished reveals)&#34;,
+   &#34;status&#34;: &#34;assumption&#34;,
+   &#34;reason&#34;: &#34;Background of photo 1; damage may have occurred after delivery&#34;,
+   &#34;confidence&#34;: 0.65,
+   &#34;source&#34;: &#34;photo:WhatsApp Image 2025-07-07 at 14.06.51_3edb04f1.jpg&#34;
+  }
+ ],
+ &#34;required_action&#34;: &#34;Remedials coordinator to confirm team availability and book attendance once the job and units are identified; take paint reference and touch up materials&#34;,
+ &#34;deadline&#34;: {
+  &#34;value&#34;: null,
+  &#34;confidence&#34;: 0.0,
+  &#34;evidence&#34;: &#34;None stated&#34;
+ },
+ &#34;door_schedule&#34;: [],
+ &#34;validation_checks&#34;: [],
+ &#34;terminology_normalised&#34;: [
+  {
+   &#34;raw&#34;: &#34;remedial&#39;s&#34;,
+   &#34;canonical&#34;: &#34;remedial&#34;,
+   &#34;meaning&#34;: &#34;Corrective work on a supplied or installed product&#34;
+  }
+ ],
+ &#34;missing_information&#34;: [
+  &#34;Customer and site address&#34;,
+  &#34;Heron job or order reference&#34;,
+  &#34;Which units are affected and how many&#34;,
+  &#34;Whether damage occurred in transit, on site or in manufacture (affects who pays)&#34;,
+  &#34;Paint system and colour reference&#34;,
+  &#34;Required attendance window&#34;
+ ],
+ &#34;uncertainties&#34;: [
+  {
+   &#34;field&#34;: &#34;photo date&#34;,
+   &#34;note&#34;: &#34;Photo filenames are dated 2025-07-07, more than a year before the email (2026-08-14). Images may relate to an older job or have been resent.&#34;,
+   &#34;confidence&#34;: 0.7
+  },
+  {
+   &#34;field&#34;: &#34;product type&#34;,
+   &#34;note&#34;: &#34;Photos are close ups; could be doors, frames or window casements&#34;,
+   &#34;confidence&#34;: 0.6
+  },
+  {
+   &#34;field&#34;: &#34;liability&#34;,
+   &#34;note&#34;: &#34;Building site conditions suggest possible third party damage; must not be assumed&#34;,
+   &#34;confidence&#34;: 0.5
+  }
+ ],
+ &#34;routing&#34;: {
+  &#34;primary&#34;: &#34;Remedials / Customer Service&#34;,
+  &#34;primary_key&#34;: &#34;remedials&#34;,
+  &#34;secondary&#34;: null,
+  &#34;secondary_key&#34;: null,
+  &#34;confidence&#34;: 0.864,
+  &#34;confidence_raw&#34;: 0.8644,
+  &#34;vote_share&#34;: {
+   &#34;Remedials / Customer Service&#34;: 0.72,
+   &#34;Technical / Design&#34;: 0.17,
+   &#34;Production / Operations&#34;: 0.11
+  },
+  &#34;reason&#34;: &#34;Remedials / Customer Service leads on defect_or_remedial (0.92 x 1.0); site_attendance (0.88 x 0.9)&#34;,
+  &#34;method&#34;: &#34;confidence weighted intent votes; confidence = top intent confidence x (0.75 + 0.25 x winning margin)&#34;,
+  &#34;primary_staff&#34;: {
+   &#34;name&#34;: &#34;Emma&#34;,
+   &#34;role&#34;: &#34;Remedials Coordinator&#34;,
+   &#34;office&#34;: &#34;Draperstown&#34;,
+   &#34;match_reasons&#34;: [
+    &#34;specialism &#39;site visits&#39;&#34;,
+    &#34;specialism &#39;paint and finish repairs&#39;&#34;,
+    &#34;office Draperstown&#34;
+   ],
+   &#34;site_region&#34;: &#34;unknown&#34;
+  },
+  &#34;secondary_staff&#34;: null
+ },
+ &#34;human_review&#34;: {
+  &#34;required&#34;: true,
+  &#34;auto_route_ok&#34;: true,
+  &#34;mode&#34;: &#34;Route automatically; hold action until listed items are verified&#34;,
+  &#34;reasons&#34;: [
+   &#34;Customer identity not confirmed&#34;,
+   &#34;Site address missing or incomplete&#34;,
+   &#34;Uncertain: liability (0.5)&#34;
+  ]
+ },
+ &#34;provenance&#34;: {
+  &#34;extraction_provider&#34;: &#34;cached (recorded Claude vision responses)&#34;,
+  &#34;ingest&#34;: {
+   &#34;pages_or_files&#34;: 4,
+   &#34;by_kind&#34;: {
+    &#34;photo&#34;: 3,
+    &#34;email_text&#34;: 1
+   },
+   &#34;sent_to_vision&#34;: 3,
+   &#34;ocr_pages&#34;: [
+    {
+     &#34;file&#34;: &#34;email.pdf&#34;,
+     &#34;page&#34;: 1,
+     &#34;kind&#34;: &#34;email_text&#34;,
+     &#34;ocr_confidence&#34;: 83.5,
+     &#34;text_preview&#34;: &#34;fod Outlook Windows From Shane McLaughlin &lt;Shane.McLaughlin@HeronJoinery.com&gt; Date Fri 14/08/2026 15:40 To Rafferty, Joseph &lt;j,rafferty@ulster.ac.uk&gt; Cc Michael&#34;
+    }
+   ]
+  },
+  &#34;processing_seconds&#34;: 2.6
+ }
+}</div></details>
+<p style="font-size:11px;color:#999;margin-top:10px">Ingested 4 pages or files: 3 photo, 1 email text. 3 sent to vision. Extraction: cached (recorded Claude vision responses).</p>
+</div>
+<div class="card" id="heron_4">
+<h2>Heron 4: Photos</h2>
+<div><span class="chip route1">Primary: Estimating / Commercial</span><span class="chip route2">Secondary: Technical / Design</span>
+<span class="chip">quotation request</span><span class="chip">Received Fri 14/08/2026 15:40</span></div>
+<div class="grid2" style="margin-top:14px"><div>
+<div class="summary">Request to quote 21 replacement external doorsets for Murray Cottages, 1-20 Anywhere Rd, Edinburgh. Doors are 44mm, with Redwood frames, no sill and a low threshold, 45x25 solid hardwood plant on mouldings, AV4 Heritage hardware and letter plates. Glazing and astragal layouts are to match each existing door shown in the photos. A handwritten schedule gives a size and handing for each of the 21 doors, all opening in. House 12 has two doors (12 and 12B) and the unnumbered door is house 2.</div>
+<div class="env"><b>Sender analysis:</b> Internal forward: Shane asks Susan to &#39;print and log&#39; an enquiry. Attachments are four forwarded emails from the customer side: 3 photo sets of existing front doors and 1 handwritten schedule.</div>
+<h3>Key fields</h3>
+<table class="kv">
+
+<tr><td>Customer</td><td>Response Maintenance
+ <span class="cp c-lo">0.60</span> <span class="src">Handwritten note attachment_4.pdf#page2</span></td></tr>
+<tr><td>Contact</td><td>Mark C... (surname unclear: possibly &#39;Cully&#39;)
+ <span class="cp c-lo">0.45</span> <span class="src">Handwritten note attachment_4.pdf#page2</span></td></tr>
+<tr><td>Site</td><td>Murray Cottages, 1-20 Anywhere Rd, Edinburgh EH67 1TB
+ <span class="cp c-hi">0.95</span> <span class="src">Email body</span></td></tr>
+<tr><td>References</td><td><span class="chip">Murray Cottages</span><span style="font-size:12px;color:#777">job reference</span> <span class="cp c-hi">0.95</span><br></td></tr>
+<tr><td>Deadline</td><td><span class="flag">Not stated</span> <span style="color:#777;font-size:12px">No quotation return date given</span></td></tr>
+<tr><td>Required action</td><td>Log enquiry and issue quote number (Susan); Technical to convert photos and schedule into a verified door schedule; Estimating to price 21 doorsets and return the quote to Shane McLaughlin</td></tr>
+</table>
+<h3>Requirements</h3>
+<table><tr><th>Item</th><th>Value</th><th>Basis</th><th>Conf.</th><th>Source</th></tr>
+<tr><td><b>Quantity</b></td><td>21 doorsets</td>
+<td><span class="chip fact">fact</span></td>
+<td><span class="cp c-hi">0.95</span></td><td><span class="src">Email body</span></td></tr><tr><td><b>Scope</b></td><td>Door blanks plus frame (&#39;All to be doorblanks ... frame in Redwood&#39;)<br><span style="font-size:12px;color:#8d4a00">Why assumed: Ellipsis in the email makes scope ambiguous: could be leaf only with frame, or full doorset</span></td>
+<td><span class="chip assume">assumption</span></td>
+<td><span class="cp c-lo">0.6</span></td><td><span class="src">Email body</span></td></tr><tr><td><b>Frame material</b></td><td>Redwood</td>
+<td><span class="chip fact">fact</span></td>
+<td><span class="cp c-hi">0.9</span></td><td><span class="src">Email body</span></td></tr><tr><td><b>Sill</b></td><td>No sill, low threshold</td>
+<td><span class="chip fact">fact</span></td>
+<td><span class="cp c-hi">0.9</span></td><td><span class="src">Email body</span></td></tr><tr><td><b>Leaf thickness</b></td><td>44 mm</td>
+<td><span class="chip fact">fact</span></td>
+<td><span class="cp c-hi">0.92</span></td><td><span class="src">Email body</span></td></tr><tr><td><b>Leaf construction</b></td><td>&#39;from mill panel&#39;<br><span style="font-size:12px;color:#8d4a00">Why assumed: Unclear term: may mean a milled or MDF panel core, or a supplier panel product. Needs clarifying</span></td>
+<td><span class="chip assume">assumption</span></td>
+<td><span class="cp c-lo">0.45</span></td><td><span class="src">Email body</span></td></tr><tr><td><b>Plant on mouldings</b></td><td>45 x 25 mm solid hardwood</td>
+<td><span class="chip fact">fact</span></td>
+<td><span class="cp c-hi">0.92</span></td><td><span class="src">Email body</span></td></tr><tr><td><b>Hardware</b></td><td>AV4 Heritage (product code to confirm) and letter plate &#39;as photos&#39;</td>
+<td><span class="chip fact">fact</span></td>
+<td><span class="cp c-mid">0.75</span></td><td><span class="src">Email body</span></td></tr><tr><td><b>Glazing and astragals</b></td><td>Match each existing door as photographed (none, 2, 4 or 8 pane patterns observed)</td>
+<td><span class="chip fact">fact</span></td>
+<td><span class="cp c-hi">0.85</span></td><td><span class="src">Email body + photos</span></td></tr><tr><td><b>Opening direction</b></td><td>All open in</td>
+<td><span class="chip fact">fact</span></td>
+<td><span class="cp c-hi">0.85</span></td><td><span class="src">Handwritten note attachment_4.pdf#page2</span></td></tr><tr><td><b>Dimensions</b></td><td>Per door schedule, assumed millimetres<br><span style="font-size:12px;color:#8d4a00">Why assumed: Units not written; values 1010 to 1090 by 2060 to 2120 are consistent with mm. Whether they are structural opening, frame or leaf sizes is not stated</span></td>
+<td><span class="chip assume">assumption</span></td>
+<td><span class="cp c-mid">0.7</span></td><td><span class="src">Handwritten note attachment_4.pdf#page2</span></td></tr></table>
+
+</div><div>
+<h3>Routing decision</h3>
+<div><div style="margin:3px 0"><span class="bar" style="width:170px"><i style="width:55%"></i></span><span style="font-size:12.5px">Estimating / Commercial 55%</span></div><div style="margin:3px 0"><span class="bar" style="width:170px"><i style="width:45%"></i></span><span style="font-size:12.5px">Technical / Design 45%</span></div></div>
+<p style="font-size:12.5px;color:#444">Estimating / Commercial leads on quotation_request (0.95 x 1.0); drawing_or_spec_review (0.75 x 0.2). Technical / Design also involved via quotation_request (0.95 x 0.3); drawing_or_spec_review (0.75 x 0.8).</p>
+<p style="font-size:11.5px;color:#888">Routing confidence 0.759. confidence weighted intent votes; confidence = top intent confidence x (0.75 + 0.25 x winning margin).</p>
+
+<div class="staff"><b>Primary: Estimator A (placeholder)</b>, Senior Estimator (Glasgow)<br>
+<span style="font-size:12px;color:#666">Matched on: specialism &#39;external doorsets&#39;, specialism &#39;heritage doors&#39;, office Glasgow. Site region: scotland</span></div>
+<div class="staff"><b>Secondary: Designer A (placeholder)</b>, Design Engineer (Glasgow)<br>
+<span style="font-size:12px;color:#666">Matched on: specialism &#39;external doorsets&#39;, specialism &#39;glazing and astragals&#39;, office Glasgow. Site region: scotland</span></div>
+<h3>Human review</h3>
+<div class="review rv-auto">
+<b>Route automatically; hold action until listed items are verified</b><ul><li>Customer identity not confirmed</li><li>No quotation deadline stated</li><li>Handing on schedule: costly if wrong, always verify convention</li><li>Low confidence handwriting on doors 9</li><li>Uncertain: Contact surname (0.45)</li><li>Uncertain: &#39;mill panel&#39; (0.45)</li></ul></div>
+<h3>Missing information</h3><ul><li>Quotation return deadline</li><li>Whether sizes are structural opening, frame outside or leaf sizes</li><li>Handing convention used (viewed from outside or inside)</li><li>Finish: paint colour per door (existing doors are red and blue) or primed only</li><li>Glass specification (double glazed units, obscure or clear, toughened or laminated)</li><li>Full AV4 Heritage product reference and finish (brass, black, chrome)</li><li>Thermal or security performance requirements</li><li>Whether fitting is included or supply only</li><li>Client organisation confirmed (Response Maintenance?) and contact surname</li></ul>
+<h3>Uncertainties</h3><ul><li><b>Customer</b>: &#39;Response Maintenance&#39; read from handwriting; role (client or intermediary) unclear <span class="cp c-lo">0.6</span></li><li><b>Contact surname</b>: Handwritten surname after &#39;Mark&#39; is illegible <span class="cp c-lo">0.45</span></li><li><b>Scope wording</b>: &#39;doorblanks ... frame&#39; ellipsis: leaf only or full doorset <span class="cp c-lo">0.6</span></li><li><b>&#39;mill panel&#39;</b>: Non standard term, needs clarification <span class="cp c-lo">0.45</span></li><li><b>No 2 photo match</b>: Matched by elimination and email note, not by a visible number <span class="cp c-lo">0.65</span></li><li><b>No 8 photo match</b>: House number faint in photo <span class="cp c-lo">0.6</span></li></ul>
+<h3>Terminology standardised</h3>
+<div><span class="chip" title="Glazing bar dividing a glazed opening into smaller panes">"astrigals" &rarr; <b>astragal</b></span><span class="chip" title="Door leaf supplied with its frame as one unit">"doorsets" &rarr; <b>doorset</b></span><span class="chip" title="Door leaf only, without frame or ironmongery">"doorblanks" &rarr; <b>door_blank</b></span><span class="chip" title="Horizontal member at the base of a frame">"cill" &rarr; <b>sill</b></span><span class="chip" title="Moulding applied to the face of a door rather than machined in">"plant ons" &rarr; <b>plant_on</b></span><span class="chip" title="Letter plate fitted through the door leaf">"letter plate" &rarr; <b>letter_plate</b></span></div>
+</div></div>
+
+
+
+<h3>Validated door schedule: handwritten sizes joined to photo evidence</h3>
+<div style="margin-bottom:8px"><span class="chip"><span class="ok">&#10004;</span> Email states 21; schedule has 21 rows</span><span class="chip"><span class="ok">&#10004;</span> 21 of 21 scheduled doors matched to a photo</span><span class="chip"><span class="ok">&#10004;</span> Duplicate photos for doors 19, 16, 12B (ignored)</span><span class="chip"><span class="ok">&#10004;</span> Email says there are two number 12 doors; schedule has 12 and 12B</span><span class="chip"><span class="flag">&#9888;</span> Handing present on all rows. Convention not stated, so every row needs confirmation before manufacture</span></div>
+<table><tr><th>Door</th><th>Width</th><th>Height</th><th>Handing</th><th>Glazing in photo</th><th>Existing</th><th>Read conf.</th><th>Checks for a person</th></tr>
+<tr>
+
+<td><b>No 1</b></td><td>1090</td><td>2110</td><td style="white-space:nowrap">LH <span style="font-size:11px;color:#888">open in</span></td>
+<td>2 panes</td><td style="font-size:12px">red, brass vertical letter plate</td>
+<td><span class="cp c-hi">0.88</span></td>
+<td><span class="ok">Handing only</span></td></tr><tr>
+
+<td><b>No 2</b></td><td>1080</td><td>2100</td><td style="white-space:nowrap">RH <span style="font-size:11px;color:#888">open in</span></td>
+<td>2 panes (obscure patterned)</td><td style="font-size:12px">red, no house number visible; matched to No 2 using email note &#39;the door with no number is house no 2&#39;</td>
+<td><span class="cp c-mid">0.82</span></td>
+<td><div class="flag">width 1080 is uncommon on this schedule</div><div class="flag">photo match confidence 0.65</div></td></tr><tr>
+
+<td><b>No 3</b></td><td>1020</td><td>2100</td><td style="white-space:nowrap">RH <span style="font-size:11px;color:#888">open in</span></td>
+<td>none</td><td style="font-size:12px">red, brass vertical letter plate</td>
+<td><span class="cp c-hi">0.9</span></td>
+<td><span class="ok">Handing only</span></td></tr><tr>
+
+<td><b>No 4</b></td><td>1020</td><td>2100</td><td style="white-space:nowrap">RH <span style="font-size:11px;color:#888">open in</span></td>
+<td>none</td><td style="font-size:12px">blue, black vertical letter plate, ring knocker</td>
+<td><span class="cp c-hi">0.9</span></td>
+<td><span class="ok">Handing only</span></td></tr><tr>
+
+<td><b>No 5</b></td><td>1090</td><td>2100</td><td style="white-space:nowrap">RH <span style="font-size:11px;color:#888">open in</span></td>
+<td>2 panes</td><td style="font-size:12px">blue, brass vertical letter plate</td>
+<td><span class="cp c-hi">0.9</span></td>
+<td><span class="ok">Handing only</span></td></tr><tr>
+
+<td><b>No 6</b></td><td>1090</td><td>2100</td><td style="white-space:nowrap">RH <span style="font-size:11px;color:#888">open in</span></td>
+<td>2 panes</td><td style="font-size:12px">blue, brass vertical letter plate, video doorbell</td>
+<td><span class="cp c-hi">0.9</span></td>
+<td><span class="ok">Handing only</span></td></tr><tr>
+
+<td><b>No 7</b></td><td>1020</td><td>2100</td><td style="white-space:nowrap">RH <span style="font-size:11px;color:#888">open in</span></td>
+<td>not visible (wreath covers top)</td><td style="font-size:12px">red, brass vertical letter plate</td>
+<td><span class="cp c-hi">0.88</span></td>
+<td><div class="flag">glazing layout not visible in photo</div></td></tr><tr>
+
+<td><b>No 8</b></td><td>1020</td><td>2100</td><td style="white-space:nowrap">LH <span style="font-size:11px;color:#888">open in</span></td>
+<td>4 small panes in a raised mid panel</td><td style="font-size:12px">red, brass letter plate; number faint</td>
+<td><span class="cp c-hi">0.88</span></td>
+<td><div class="flag">photo match confidence 0.6</div></td></tr><tr>
+
+<td><b>No 9</b></td><td>1010</td><td>2100</td><td style="white-space:nowrap">RH <span style="font-size:11px;color:#888">open in</span></td>
+<td>8 panes (2x4), partly hidden by wreath</td><td style="font-size:12px">blue, black vertical letter plate</td>
+<td><span class="cp c-mid">0.76</span></td>
+<td><div class="flag">width 1010 is uncommon on this schedule</div><div class="flag">handwriting confidence 0.76</div></td></tr><tr>
+
+<td><b>No 10</b></td><td>1020</td><td>2100</td><td style="white-space:nowrap">LH <span style="font-size:11px;color:#888">open in</span></td>
+<td>8 panes (2x4)</td><td style="font-size:12px">blue, number &#39;10&#39; painted low on leaf</td>
+<td><span class="cp c-hi">0.88</span></td>
+<td><span class="ok">Handing only</span></td></tr><tr>
+
+<td><b>No 11</b></td><td>1090</td><td>2120</td><td style="white-space:nowrap">LH <span style="font-size:11px;color:#888">open in</span></td>
+<td>2 panes</td><td style="font-size:12px">red, black vertical letter plate; number partly obscured</td>
+<td><span class="cp c-hi">0.88</span></td>
+<td><span class="ok">Handing only</span></td></tr><tr>
+
+<td><b>No 12</b></td><td>1090</td><td>2120</td><td style="white-space:nowrap">RH <span style="font-size:11px;color:#888">open in</span></td>
+<td>2 panes (patterned glass)</td><td style="font-size:12px">red, black vertical letter plate</td>
+<td><span class="cp c-hi">0.9</span></td>
+<td><span class="ok">Handing only</span></td></tr><tr>
+
+<td><b>No 12B</b></td><td>1090</td><td>2120</td><td style="white-space:nowrap">RH <span style="font-size:11px;color:#888">open in</span></td>
+<td>none</td><td style="font-size:12px">red, brass vertical letter plate, lever handle</td>
+<td><span class="cp c-hi">0.9</span></td>
+<td><span class="ok">Handing only</span></td></tr><tr>
+
+<td><b>No 13</b></td><td>1020</td><td>2060</td><td style="white-space:nowrap">RH <span style="font-size:11px;color:#888">open in</span></td>
+<td>not visible (top of door out of frame)</td><td style="font-size:12px">blue, brass vertical letter plate, key safe on reveal</td>
+<td><span class="cp c-mid">0.8</span></td>
+<td><div class="flag">height 2060 differs from median 2100 by 40mm</div><div class="flag">glazing layout not visible in photo</div></td></tr><tr>
+
+<td><b>No 14</b></td><td>1020</td><td>2100</td><td style="white-space:nowrap">LH <span style="font-size:11px;color:#888">open in</span></td>
+<td>none visible</td><td style="font-size:12px">blue, silver vertical letter plate; paint failure on lock stile</td>
+<td><span class="cp c-hi">0.88</span></td>
+<td><span class="ok">Handing only</span></td></tr><tr>
+
+<td><b>No 15</b></td><td>1090</td><td>2120</td><td style="white-space:nowrap">LH <span style="font-size:11px;color:#888">open in</span></td>
+<td>8 panes (2x4)</td><td style="font-size:12px">blue, brass vertical letter plate</td>
+<td><span class="cp c-hi">0.88</span></td>
+<td><span class="ok">Handing only</span></td></tr><tr>
+
+<td><b>No 16</b></td><td>1090</td><td>2120</td><td style="white-space:nowrap">RH <span style="font-size:11px;color:#888">open in</span></td>
+<td>8 panes (2x4)</td><td style="font-size:12px">blue, brass vertical letter plate</td>
+<td><span class="cp c-hi">0.88</span></td>
+<td><span class="ok">Handing only</span></td></tr><tr>
+
+<td><b>No 17</b></td><td>1020</td><td>2100</td><td style="white-space:nowrap">LH <span style="font-size:11px;color:#888">open in</span></td>
+<td>2 panes</td><td style="font-size:12px">red, brass vertical letter plate, ring knocker, video doorbell</td>
+<td><span class="cp c-hi">0.88</span></td>
+<td><span class="ok">Handing only</span></td></tr><tr>
+
+<td><b>No 18</b></td><td>1010</td><td>2110</td><td style="white-space:nowrap">LH <span style="font-size:11px;color:#888">open in</span></td>
+<td>2 panes</td><td style="font-size:12px">red, brass vertical letter plate</td>
+<td><span class="cp c-mid">0.8</span></td>
+<td><div class="flag">width 1010 is uncommon on this schedule</div></td></tr><tr>
+
+<td><b>No 19</b></td><td>1090</td><td>2110</td><td style="white-space:nowrap">RH <span style="font-size:11px;color:#888">open in</span></td>
+<td>4 panes (2x2)</td><td style="font-size:12px">blue, brass vertical letter plate</td>
+<td><span class="cp c-hi">0.88</span></td>
+<td><span class="ok">Handing only</span></td></tr><tr>
+
+<td><b>No 20</b></td><td>1090</td><td>2120</td><td style="white-space:nowrap">LH <span style="font-size:11px;color:#888">open in</span></td>
+<td>4 panes (2x2)</td><td style="font-size:12px">blue, black horizontal letter plate, low on leaf</td>
+<td><span class="cp c-hi">0.88</span></td>
+<td><span class="ok">Handing only</span></td></tr></table>
+
+
+
+
+
+<details><summary>Show machine readable record (JSON)</summary><div class="ocr">{
+ &#34;enquiry_id&#34;: &#34;heron_4&#34;,
+ &#34;received&#34;: &#34;Fri 14/08/2026 15:40&#34;,
+ &#34;subject&#34;: &#34;Photos&#34;,
+ &#34;envelope&#34;: {
+  &#34;note&#34;: &#34;Internal forward: Shane asks Susan to &#39;print and log&#39; an enquiry. Attachments are four forwarded emails from the customer side: 3 photo sets of existing front doors and 1 handwritten schedule.&#34;,
+  &#34;confidence&#34;: 0.9
+ },
+ &#34;customer&#34;: {
+  &#34;value&#34;: &#34;Response Maintenance&#34;,
+  &#34;confidence&#34;: 0.6,
+  &#34;source&#34;: &#34;handwritten_note:attachment_4.pdf#page2&#34;,
+  &#34;evidence&#34;: &#34;&#39;FAO Mark C... Response Maintenance&#39; at foot of schedule. Unclear whether this is the client or the person the list was written for.&#34;
+ },
+ &#34;contact&#34;: {
+  &#34;value&#34;: &#34;Mark C... (surname unclear: possibly &#39;Cully&#39;)&#34;,
+  &#34;confidence&#34;: 0.45,
+  &#34;source&#34;: &#34;handwritten_note:attachment_4.pdf#page2&#34;
+ },
+ &#34;project&#34;: {
+  &#34;site_address&#34;: {
+   &#34;value&#34;: &#34;Murray Cottages, 1-20 Anywhere Rd, Edinburgh EH67 1TB&#34;,
+   &#34;confidence&#34;: 0.95,
+   &#34;source&#34;: &#34;email_body&#34;,
+   &#34;evidence&#34;: &#34;&#39;Job ref Murray Cottages 1-20 Anywhere Rd Edinburgh EH67 1TB&#39;&#34;
+  },
+  &#34;references&#34;: [
+   {
+    &#34;value&#34;: &#34;Murray Cottages&#34;,
+    &#34;type&#34;: &#34;job reference&#34;,
+    &#34;confidence&#34;: 0.95,
+    &#34;source&#34;: &#34;email_body&#34;
+   }
+  ]
+ },
+ &#34;request_type&#34;: &#34;quotation_request&#34;,
+ &#34;intents&#34;: [
+  {
+   &#34;intent&#34;: &#34;quotation_request&#34;,
+   &#34;confidence&#34;: 0.95,
+   &#34;source&#34;: &#34;email_body&#34;,
+   &#34;evidence&#34;: &#34;&#39;Quote to be returned to Shane McLaughlin&#39;&#34;
+  },
+  {
+   &#34;intent&#34;: &#34;drawing_or_spec_review&#34;,
+   &#34;confidence&#34;: 0.75,
+   &#34;source&#34;: &#34;email_body + attachments&#34;,
+   &#34;evidence&#34;: &#34;Spec is given by reference to photos (&#39;as photos&#39;) and a handwritten schedule; needs technical interpretation into a door schedule&#34;
+  }
+ ],
+ &#34;summary&#34;: &#34;Request to quote 21 replacement external doorsets for Murray Cottages, 1-20 Anywhere Rd, Edinburgh. Doors are 44mm, with Redwood frames, no sill and a low threshold, 45x25 solid hardwood plant on mouldings, AV4 Heritage hardware and letter plates. Glazing and astragal layouts are to match each existing door shown in the photos. A handwritten schedule gives a size and handing for each of the 21 doors, all opening in. House 12 has two doors (12 and 12B) and the unnumbered door is house 2.&#34;,
+ &#34;requirements&#34;: [
+  {
+   &#34;item&#34;: &#34;Quantity&#34;,
+   &#34;value&#34;: &#34;21 doorsets&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.95,
+   &#34;source&#34;: &#34;email_body&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Scope&#34;,
+   &#34;value&#34;: &#34;Door blanks plus frame (&#39;All to be doorblanks ... frame in Redwood&#39;)&#34;,
+   &#34;status&#34;: &#34;assumption&#34;,
+   &#34;reason&#34;: &#34;Ellipsis in the email makes scope ambiguous: could be leaf only with frame, or full doorset&#34;,
+   &#34;confidence&#34;: 0.6,
+   &#34;source&#34;: &#34;email_body&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Frame material&#34;,
+   &#34;value&#34;: &#34;Redwood&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.9,
+   &#34;source&#34;: &#34;email_body&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Sill&#34;,
+   &#34;value&#34;: &#34;No sill, low threshold&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.9,
+   &#34;source&#34;: &#34;email_body&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Leaf thickness&#34;,
+   &#34;value&#34;: &#34;44 mm&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.92,
+   &#34;source&#34;: &#34;email_body&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Leaf construction&#34;,
+   &#34;value&#34;: &#34;&#39;from mill panel&#39;&#34;,
+   &#34;status&#34;: &#34;assumption&#34;,
+   &#34;reason&#34;: &#34;Unclear term: may mean a milled or MDF panel core, or a supplier panel product. Needs clarifying&#34;,
+   &#34;confidence&#34;: 0.45,
+   &#34;source&#34;: &#34;email_body&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Plant on mouldings&#34;,
+   &#34;value&#34;: &#34;45 x 25 mm solid hardwood&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.92,
+   &#34;source&#34;: &#34;email_body&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Hardware&#34;,
+   &#34;value&#34;: &#34;AV4 Heritage (product code to confirm) and letter plate &#39;as photos&#39;&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.75,
+   &#34;source&#34;: &#34;email_body&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Glazing and astragals&#34;,
+   &#34;value&#34;: &#34;Match each existing door as photographed (none, 2, 4 or 8 pane patterns observed)&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.85,
+   &#34;source&#34;: &#34;email_body + photos&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Opening direction&#34;,
+   &#34;value&#34;: &#34;All open in&#34;,
+   &#34;status&#34;: &#34;fact&#34;,
+   &#34;confidence&#34;: 0.85,
+   &#34;source&#34;: &#34;handwritten_note:attachment_4.pdf#page2&#34;
+  },
+  {
+   &#34;item&#34;: &#34;Dimensions&#34;,
+   &#34;value&#34;: &#34;Per door schedule, assumed millimetres&#34;,
+   &#34;status&#34;: &#34;assumption&#34;,
+   &#34;reason&#34;: &#34;Units not written; values 1010 to 1090 by 2060 to 2120 are consistent with mm. Whether they are structural opening, frame or leaf sizes is not stated&#34;,
+   &#34;confidence&#34;: 0.7,
+   &#34;source&#34;: &#34;handwritten_note:attachment_4.pdf#page2&#34;
+  }
+ ],
+ &#34;defects&#34;: [],
+ &#34;required_action&#34;: &#34;Log enquiry and issue quote number (Susan); Technical to convert photos and schedule into a verified door schedule; Estimating to price 21 doorsets and return the quote to Shane McLaughlin&#34;,
+ &#34;deadline&#34;: {
+  &#34;value&#34;: null,
+  &#34;confidence&#34;: 0.0,
+  &#34;evidence&#34;: &#34;No quotation return date given&#34;
+ },
+ &#34;door_schedule&#34;: [
+  {
+   &#34;door&#34;: &#34;1&#34;,
+   &#34;width_mm&#34;: 1090,
+   &#34;height_mm&#34;: 2110,
+   &#34;handing&#34;: &#34;LH&#34;,
+   &#34;confidence&#34;: 0.88,
+   &#34;note&#34;: &#34;Dash between height and handing&#34;,
+   &#34;source&#34;: &#34;handwritten_note:attachment_4.pdf#page2&#34;,
+   &#34;photo_count&#34;: 1,
+   &#34;flags&#34;: []
+  },
+  {
+   &#34;door&#34;: &#34;2&#34;,
+   &#34;width_mm&#34;: 1080,
+   &#34;height_mm&#34;: 2100,
+   &#34;handing&#34;: &#34;RH&#34;,
+   &#34;confidence&#34;: 0.82,
+   &#34;note&#34;: &#34;Written as &#39;No 2 (No Number)&#39;. Width 1080 is the only 1080 on the sheet&#34;,
+   &#34;source&#34;: &#34;handwritten_note:attachment_4.pdf#page2&#34;,
+   &#34;photo_count&#34;: 1,
+   &#34;flags&#34;: [
+    &#34;width 1080 is uncommon on this schedule&#34;,
+    &#34;photo match confidence 0.65&#34;
+   ]
+  },
+  {
+   &#34;door&#34;: &#34;3&#34;,
+   &#34;width_mm&#34;: 1020,
+   &#34;height_mm&#34;: 2100,
+   &#34;handing&#34;: &#34;RH&#34;,
+   &#34;confidence&#34;: 0.9,
+   &#34;note&#34;: null,
+   &#34;source&#34;: &#34;handwritten_note:attachment_4.pdf#page2&#34;,
+   &#34;photo_count&#34;: 1,
+   &#34;flags&#34;: []
+  },
+  {
+   &#34;door&#34;: &#34;4&#34;,
+   &#34;width_mm&#34;: 1020,
+   &#34;height_mm&#34;: 2100,
+   &#34;handing&#34;: &#34;RH&#34;,
+   &#34;confidence&#34;: 0.9,
+   &#34;note&#34;: null,
+   &#34;source&#34;: &#34;handwritten_note:attachment_4.pdf#page2&#34;,
+   &#34;photo_count&#34;: 1,
+   &#34;flags&#34;: []
+  },
+  {
+   &#34;door&#34;: &#34;5&#34;,
+   &#34;width_mm&#34;: 1090,
+   &#34;height_mm&#34;: 2100,
+   &#34;handing&#34;: &#34;RH&#34;,
+   &#34;confidence&#34;: 0.9,
+   &#34;note&#34;: null,
+   &#34;source&#34;: &#34;handwritten_note:attachment_4.pdf#page2&#34;,
+   &#34;photo_count&#34;: 1,
+   &#34;flags&#34;: []
+  },
+  {
+   &#34;door&#34;: &#34;6&#34;,
+   &#34;width_mm&#34;: 1090,
+   &#34;height_mm&#34;</div></details>
+<p style="font-size:11px;color:#999;margin-top:10px">Ingested 56 pages or files: 4 forward wrapper, 24 photo, 25 blank or sliver, 1 handwritten or poor scan, 1 document text, 1 email text. 25 sent to vision. Extraction: cached (recorded Claude vision responses).</p>
+</div>
+
+<div class="card"><h2>Staff directory in use (config/staff_directory.yaml)</h2>
+<p style="color:#666;font-size:13px">Editing this file changes who receives work. The triage code does not change. Placeholder names are illustrative.</p>
+<table><tr><th>Name</th><th>Team</th><th>Role</th><th>Specialisms</th><th>Office</th></tr>
+<tr><td>Estimator A (placeholder)</td><td>Estimating / Commercial</td><td>Senior Estimator</td><td>external doorsets, heritage doors, social housing frameworks</td><td>Glasgow</td></tr><tr><td>Estimator B (placeholder)</td><td>Estimating / Commercial</td><td>Estimator</td><td>sash windows, internal doorsets</td><td>Draperstown</td></tr><tr><td>Susan</td><td>Estimating / Commercial</td><td>Estimating Administrator</td><td>enquiry intake</td><td>Draperstown</td></tr><tr><td>Shane McLaughlin</td><td>Technical / Design</td><td>Technical Manager</td><td>sash windows, doorsets, heritage joinery</td><td>Draperstown</td></tr><tr><td>Designer A (placeholder)</td><td>Technical / Design</td><td>Design Engineer</td><td>external doorsets, glazing and astragals</td><td>Glasgow</td></tr><tr><td>Emma</td><td>Remedials / Customer Service</td><td>Remedials Coordinator</td><td>site visits, paint and finish repairs</td><td>Draperstown</td></tr><tr><td>Service Lead A (placeholder)</td><td>Remedials / Customer Service</td><td>Customer Service Lead</td><td>sash windows, ironmongery</td><td>Glasgow</td></tr><tr><td>Planner A (placeholder)</td><td>Production / Operations</td><td>Production Planner</td><td>refinishing, replacement components</td><td>Draperstown</td></tr></table></div>
+</main></body></html>
