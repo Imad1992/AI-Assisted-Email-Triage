@@ -4,7 +4,7 @@ A proof of concept that reads joinery enquiries in any form (typed emails, scann
 
 Built for the Heron Joinery AI & Digital Transformation KTP Associate technical exercise (Ulster University, vacancy 043686).
 
-
+**Demo** : https://imad1992.github.io/AI-Assisted-Email-Triage/ . 
 **Guiding rule:** the system never invents information. Every value carries its source and a confidence score, facts are kept apart from assumptions, and anything uncertain is held for a person.
 
 ![Triage queue](docs/screenshots/triage_queue.png)
